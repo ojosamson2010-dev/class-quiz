@@ -1,0 +1,5 @@
+﻿node_modules/
+seen.json
+.env
+.env.*
+!.env.example

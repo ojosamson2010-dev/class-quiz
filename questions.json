@@ -1,0 +1,590 @@
+[
+{
+"s": "MTH 111",
+"q": "Which statement is a tautology (true for every combination of truth values)?",
+"o": [
+"p ∧ ¬p",
+"(p → q) ∨ (q → p)",
+"p → ¬p",
+"p ∧ (p → ¬p)"
+],
+"a": 1,
+"e": "If q is true, p → q is true. If q is false, q → p is true. So one side is always true."
+},
+{
+"s": "MTH 111",
+"q": "Which statement is logically equivalent to ¬(p → q)?",
+"o": [
+"¬p ∨ q",
+"p ∧ ¬q",
+"¬p ∧ q",
+"¬p → ¬q"
+],
+"a": 1,
+"e": "p → q is false only when p is true and q is false, so its negation is p ∧ ¬q."
+},
+{
+"s": "MTH 111",
+"q": "A statement has 4 distinct variables. How many rows does its full truth table have?",
+"o": [
+"8",
+"12",
+"16",
+"32"
+],
+"a": 2,
+"e": "Each variable doubles the rows: 2^4 = 16."
+},
+{
+"s": "MTH 111",
+"q": "Let p be true, q false, r true. What is the value of (p → q) ∨ (¬q ∧ r)?",
+"o": [
+"True",
+"False",
+"Cannot be determined",
+"True only if r is false"
+],
+"a": 0,
+"e": "p → q is F. ¬q ∧ r is T ∧ T = T. F ∨ T = T."
+},
+{
+"s": "MTH 111",
+"q": "The contrapositive of 'If it rains, the road is wet' is:",
+"o": [
+"If the road is wet, it rains",
+"If it does not rain, the road is not wet",
+"If the road is not wet, it did not rain",
+"The road is wet and it rains"
+],
+"a": 2,
+"e": "The contrapositive of p → q is ¬q → ¬p, and it is always equivalent to the original."
+},
+{
+"s": "MTH 111",
+"q": "What is the negation of 'All students passed'?",
+"o": [
+"No student passed",
+"Some student did not pass",
+"All students failed",
+"Some student passed"
+],
+"a": 1,
+"e": "Negating 'all' gives 'at least one does not'."
+},
+{
+"s": "MTH 111",
+"q": "'If I study, I pass. I passed. Therefore, I studied.' This argument is:",
+"o": [
+"Valid (modus ponens)",
+"Invalid (affirming the consequent)",
+"Valid (modus tollens)",
+"Invalid (denying the antecedent)"
+],
+"a": 1,
+"e": "Passing may have other causes. From p → q and q you cannot conclude p."
+},
+{
+"s": "MTH 111",
+"q": "(p ∨ q) ∧ ¬(p ∧ q) is equivalent to:",
+"o": [
+"p ↔ q",
+"p ⊕ q (exclusive or)",
+"p ∧ q",
+"p → q"
+],
+"a": 1,
+"e": "It is true exactly when one of p, q is true, which is exclusive or."
+},
+{
+"s": "COM 115",
+"q": "Rule 1: #nav a.active { color: red; }  Rule 2: .menu li a:hover { color: blue; }. Both match a link. Which colour wins?",
+"o": [
+"Red: the ID outweighs any number of classes",
+"Blue: it has more selectors",
+"Blue: :hover is always stronger",
+"Whichever is written last"
+],
+"a": 0,
+"e": "Specificity (1,1,1) beats (0,2,2) because the ID column is compared first."
+},
+{
+"s": "COM 115",
+"q": "HTML: <div><section><p>Hi</p></section></div>  CSS: div > p { color: red; }. What happens?",
+"o": [
+"The paragraph turns red",
+"The paragraph is not affected",
+"The section turns red",
+"The browser shows an error"
+],
+"a": 1,
+"e": "> selects direct children only. The p is a grandchild of the div, so you would need div p."
+},
+{
+"s": "COM 115",
+"q": "HTML: <h1>A</h1><p>B</p><p>C</p>  CSS: h1 + p { color: red; }. Which paragraphs turn red?",
+"o": [
+"B and C",
+"Only B",
+"Only C",
+"None"
+],
+"a": 1,
+"e": "+ selects only the element immediately after the h1. h1 ~ p would select both."
+},
+{
+"s": "COM 115",
+"q": "A <p id='x' style='color:red'> has an external rule #x { color: blue !important; }. What colour is the text?",
+"o": [
+"Red",
+"Blue",
+"Black",
+"It depends on the browser"
+],
+"a": 1,
+"e": "!important in a stylesheet overrides a normal inline style."
+},
+{
+"s": "COM 115",
+"q": "With box-sizing: content-box, a div has width 200px, padding 20px and border 5px on all sides. What total width does it occupy?",
+"o": [
+"200px",
+"225px",
+"250px",
+"260px"
+],
+"a": 2,
+"e": "200 + (2 × 20) + (2 × 5) = 250px."
+},
+{
+"s": "COM 115",
+"q": "Which selector styles the paragraph INSIDE <div class='note'> but NOT a <p class='note'>?",
+"o": [
+"p.note",
+".note p",
+"p, .note",
+".note + p"
+],
+"a": 1,
+"e": ".note p means any p inside an element with class note. p.note means a p that itself has the class."
+},
+{
+"s": "COM 115",
+"q": "Which way of adding CSS cannot style the :hover state?",
+"o": [
+"Inline style attribute",
+"Internal <style> block",
+"External .css file",
+"None, all of them can"
+],
+"a": 0,
+"e": "Pseudo-classes need a selector, so they work in a style block or file but not in the style attribute."
+},
+{
+"s": "COM 115",
+"q": "a[href$='.pdf'] { color: red; } selects:",
+"o": [
+"Links whose href starts with .pdf",
+"Links whose href contains pdf anywhere",
+"Links whose href ends with .pdf",
+"Links with an attribute named pdf"
+],
+"a": 2,
+"e": "$= means 'ends with'. ^= is 'starts with' and *= is 'contains'."
+},
+{
+"s": "GNS 101",
+"q": "In the Cornell system, the narrow left column is mainly used for:",
+"o": [
+"The main lecture content",
+"Cue words or questions written after the lecture",
+"The date and title only",
+"Drawing diagrams"
+],
+"a": 1,
+"e": "The cue column holds keywords and questions for self-testing. Main notes go on the right and a summary at the bottom."
+},
+{
+"s": "GNS 101",
+"q": "Which note-taking method shows ideas as branches coming out of one central topic?",
+"o": [
+"Outline method",
+"Cornell method",
+"Mind map",
+"Sentence method"
+],
+"a": 2,
+"e": "A mind map is visual: a central idea with branches for related points."
+},
+{
+"s": "GNS 101",
+"q": "A student reorganises and condenses her lecture notes into a summary the same evening. This stage is best called:",
+"o": [
+"Note-taking",
+"Note-making",
+"Dictation",
+"Proofreading"
+],
+"a": 1,
+"e": "Note-taking records during the lecture. Note-making processes and reorganises the notes afterwards."
+},
+{
+"s": "GNS 101",
+"q": "Choose the correct word: 'Neither the students nor the lecturer ___ present.'",
+"o": [
+"were",
+"was",
+"are",
+"have been"
+],
+"a": 1,
+"e": "With neither…nor, the verb agrees with the nearer subject (the lecturer, singular)."
+},
+{
+"s": "GNS 101",
+"q": "Choose the correct word: 'The number of applicants ___ increased this year.'",
+"o": [
+"have",
+"are",
+"has",
+"were"
+],
+"a": 2,
+"e": "'The number' is singular. 'A number of' takes a plural verb."
+},
+{
+"s": "GNS 101",
+"q": "Which sentence is grammatically correct?",
+"o": [
+"She gave me many advices.",
+"She gave me some useful advice.",
+"She gave me an advice.",
+"She gave me advices."
+],
+"a": 1,
+"e": "'Advice' is uncountable: no plural form and no 'an'."
+},
+{
+"s": "GNS 101",
+"q": "Choose the correct form: 'Each of the candidates ___ a copy of the question paper.'",
+"o": [
+"were given",
+"was given",
+"have been given",
+"are given"
+],
+"a": 1,
+"e": "'Each' takes a singular verb."
+},
+{
+"s": "GNS 101",
+"q": "Which habit makes notes most useful for revision?",
+"o": [
+"Copying every word the lecturer says",
+"Using consistent abbreviations and reviewing within 24 hours",
+"Reading them only the night before the exam",
+"Using a different layout every lecture"
+],
+"a": 1,
+"e": "Reviewing soon after the lecture and using a consistent system reduces forgetting."
+},
+{
+"s": "COM 111",
+"q": "A 64 GB phone has 50 GB used. If you save a 2 GB video every day, after how many days is it full (ignoring everything else)?",
+"o": [
+"5",
+"7",
+"14",
+"25"
+],
+"a": 1,
+"e": "Free space = 64 − 50 = 14 GB. 14 ÷ 2 = 7 days."
+},
+{
+"s": "COM 111",
+"q": "Which statement is TRUE?",
+"o": [
+"An interpreter produces a standalone executable file",
+"A compiler translates the whole program before it runs",
+"An assembler translates high-level code",
+"A compiler stops at the first error while running"
+],
+"a": 1,
+"e": "A compiler translates everything first. An interpreter works line by line, and an assembler handles assembly language."
+},
+{
+"s": "COM 111",
+"q": "Which order lists these from fastest to slowest?",
+"o": [
+"Registers, RAM, SSD, HDD",
+"RAM, Registers, HDD, SSD",
+"SSD, RAM, Registers, HDD",
+"Registers, SSD, RAM, HDD"
+],
+"a": 0,
+"e": "Registers sit inside the CPU, then RAM, then SSD (no moving parts), then the HDD."
+},
+{
+"s": "COM 111",
+"q": "A bank app asks for your PIN and then a one-time code sent to your phone. This is:",
+"o": [
+"Batch processing",
+"Two-factor authentication",
+"A compiler",
+"Ergonomics"
+],
+"a": 1,
+"e": "Two separate forms of verification make two-factor authentication."
+},
+{
+"s": "COM 111",
+"q": "Which topology slows down as devices are added and fails if the main cable breaks?",
+"o": [
+"Star",
+"Ring",
+"Bus",
+"Hub"
+],
+"a": 2,
+"e": "In a bus topology, all devices share one central cable."
+},
+{
+"s": "COM 111",
+"q": "What is the main drawback of distributed processing?",
+"o": [
+"A single point of total failure",
+"Results are never available",
+"It is more complex to set up, coordinate and secure",
+"It cannot use networks"
+],
+"a": 2,
+"e": "Sharing work across many computers is faster and more resilient, but harder to coordinate and secure."
+},
+{
+"s": "COM 111",
+"q": "A lecturer sends a 1.5 GB video. About how many 2 MB slide files equal that size (1 GB = 1,024 MB)?",
+"o": [
+"75",
+"768",
+"1,536",
+"3,072"
+],
+"a": 1,
+"e": "1.5 × 1,024 = 1,536 MB. 1,536 ÷ 2 = 768."
+},
+{
+"s": "COM 111",
+"q": "Which pair is correctly matched?",
+"o": [
+"Ransomware: spreads across networks on its own",
+"Worm: locks files until payment",
+"Trojan: disguises itself as a legitimate program",
+"Virus: is a hardware fault"
+],
+"a": 2,
+"e": "Trojans pretend to be useful programs. Worms self-spread, and ransomware demands payment."
+},
+{
+"s": "COM 113",
+"q": "Which flowchart symbol is used when the next step depends on a Yes or No answer?",
+"o": [
+"Rectangle",
+"Diamond",
+"Parallelogram",
+"Oval"
+],
+"a": 1,
+"e": "The diamond is the decision symbol. It has one entry and two or more exits, such as Yes and No."
+},
+{
+"s": "COM 113",
+"q": "Pseudocode: SET x = 2; SET y = 3; x = x + y; y = x * 2; PRINT y. What is printed?",
+"o": [
+"5",
+"6",
+"10",
+"12"
+],
+"a": 2,
+"e": "x becomes 2 + 3 = 5. Then y = 5 × 2 = 10."
+},
+{
+"s": "COM 113",
+"q": "Which is NOT a property of a good algorithm?",
+"o": [
+"It has a finite number of steps",
+"Each step is clear and unambiguous",
+"It produces an output",
+"It only works in one programming language"
+],
+"a": 3,
+"e": "An algorithm is independent of any programming language. It is a step-by-step plan that can be coded in any language."
+},
+{
+"s": "COM 113",
+"q": "An algorithm reads a mark and prints Pass if the mark is 50 or more, otherwise Fail. Which control structure does it mainly use?",
+"o": [
+"Sequence",
+"Selection",
+"Iteration",
+"Recursion"
+],
+"a": 1,
+"e": "Choosing between two paths based on a condition is selection (IF…THEN…ELSE)."
+},
+{
+"s": "COM 114",
+"q": "Students are ranked 1st, 2nd and 3rd in a competition. On which scale of measurement is this data?",
+"o": [
+"Nominal",
+"Ordinal",
+"Interval",
+"Ratio"
+],
+"a": 1,
+"e": "Ranks have a meaningful order, but the gaps between ranks are not necessarily equal. That makes it ordinal."
+},
+{
+"s": "COM 114",
+"q": "Temperature in degrees Celsius is measured on which scale?",
+"o": [
+"Nominal",
+"Ordinal",
+"Interval",
+"Ratio"
+],
+"a": 2,
+"e": "Celsius has equal intervals but no true zero (0°C does not mean no temperature), so it is interval."
+},
+{
+"s": "COM 114",
+"q": "The difference between a sample result and the true value for the whole population is called:",
+"o": [
+"Parameter",
+"Sampling frame",
+"Sampling error",
+"Variable"
+],
+"a": 2,
+"e": "Sampling error comes from observing only a part of the population instead of all of it."
+},
+{
+"s": "COM 114",
+"q": "The number of children in a family is what type of variable?",
+"o": [
+"Qualitative",
+"Continuous",
+"Discrete",
+"Nominal"
+],
+"a": 2,
+"e": "It is a quantitative variable that takes only whole-number values, so it is discrete."
+},
+{
+"s": "COM 114",
+"q": "A complete list of all members of a population from which a sample is drawn is called:",
+"o": [
+"A parameter",
+"A sampling frame",
+"A variable",
+"A census"
+],
+"a": 1,
+"e": "The sampling frame is the list from which the sample is selected."
+},
+{
+"s": "LED 101",
+"q": "Self-leadership is best described as:",
+"o": [
+"Controlling other people",
+"Directing your own thoughts, feelings and actions towards your goals",
+"Waiting for instructions",
+"Leading a large organisation"
+],
+"a": 1,
+"e": "Self-leadership means influencing yourself to achieve your own objectives."
+},
+{
+"s": "LED 101",
+"q": "A student sets weekly study targets and checks them every Sunday. Which component of self-leadership is this?",
+"o": [
+"Delegation",
+"Goal setting",
+"Networking",
+"Authority"
+],
+"a": 1,
+"e": "Setting targets and tracking progress is self-goal setting."
+},
+{
+"s": "LED 101",
+"q": "Why is self-leadership especially important for a university student?",
+"o": [
+"Lecturers check attendance every hour",
+"Nobody supervises daily study, so the student must organise and motivate themselves",
+"It removes the need for exams",
+"It guarantees a first-class degree"
+],
+"a": 1,
+"e": "University life gives freedom with little supervision, so personal discipline and motivation matter."
+},
+{
+"s": "LED 101",
+"q": "A student who knows their strengths, weaknesses and emotions has developed:",
+"o": [
+"Self-awareness",
+"Self-reward only",
+"Authority",
+"Delegation"
+],
+"a": 0,
+"e": "Self-awareness is understanding your own strengths, limits, values and feelings."
+},
+{
+"s": "LIB 101",
+"q": "Which type of library mainly serves the students and lecturers of a university?",
+"o": [
+"Public library",
+"Academic library",
+"School library",
+"National library"
+],
+"a": 1,
+"e": "Academic libraries support teaching, learning and research in higher institutions."
+},
+{
+"s": "LIB 101",
+"q": "A student wants to find out if the library owns a particular book and where it is shelved. What should they use?",
+"o": [
+"The catalogue",
+"The noticeboard",
+"The photocopier",
+"The reading room"
+],
+"a": 0,
+"e": "The library catalogue lists the materials owned and their location."
+},
+{
+"s": "LIB 101",
+"q": "Which of these is an example of a special library?",
+"o": [
+"A primary school library",
+"A hospital's medical library",
+"A town's community library",
+"A university main library"
+],
+"a": 1,
+"e": "Special libraries serve a particular profession or organisation, such as a hospital."
+},
+{
+"s": "LIB 101",
+"q": "Which library type is open to all members of a community, usually free of charge?",
+"o": [
+"Special library",
+"Academic library",
+"Public library",
+"Private collection"
+],
+"a": 2,
+"e": "Public libraries serve the general community."
+}
+]

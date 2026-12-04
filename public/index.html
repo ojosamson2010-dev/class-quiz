@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Quiz</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="brand" href="/">Live Quiz</a></header>
+<main><section class="hero"><div>
+<h1>Run a live quiz for your whole class.</h1>
+<p class="sub">Students scan a QR code, answer on their phones and watch the leaderboard change after every question. Questions move on by themselves.</p>
+<a class="btn" href="host.html">Host a game</a>
+<ul class="feat"><li>Reasoning questions written fresh for every game</li><li>You choose the number of questions and the time limit</li><li>Works on any phone, nothing to install</li></ul>
+</div>
+<form class="panel" id="f"><h2>Join a game</h2><label>Game code<input id="cd" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" type="submit">Join</button></form>
+</section></main>
+<script>document.getElementById('f').onsubmit=e=>{e.preventDefault();const c=document.getElementById('cd').value.replace(/\D/g,'');location.href='play.html'+(c?'?code='+c:'')}</script>
+</body></html>

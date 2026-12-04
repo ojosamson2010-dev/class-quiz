@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Host a game · Live Quiz</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="brand" href="/">Live Quiz</a></header><main id="app"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const S=io(),app=document.getElementById('app'),g=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const show=h=>app.innerHTML=h;let timer;
+const list=l=>`<ol>${l.map(p=>`<li>${esc(p.name)} <b>${p.score}</b></li>`).join('')}</ol>`;
+function count(n,label){clearInterval(timer);let t=n;const f=()=>{const e=g('cd');if(e)e.textContent=label+Math.max(t,0)+'s'};f();timer=setInterval(()=>{t--;f();if(t<=0)clearInterval(timer)},1000)}
+fetch('/config').then(r=>r.json()).then(c=>{
+  show(`<div class="panel"><h1>Create a game</h1><p class="sub">${c.ai?'Questions are written by AI for every game.':'Questions come from the built-in bank.'}</p>
+  <label>Number of questions<input id="cnt" type="number" value="10" min="1" max="50"></label>
+  <label>Seconds per question<input id="sec" type="number" value="30" min="10" max="120"></label>
+  <label>Host password<input id="pw" type="password" autocomplete="off" placeholder="Not needed on your own laptop"></label>
+  <details><summary>Choose topics (all included by default)</summary>${c.subjects.map(s=>`<label class="chk"><input type="checkbox" value="${esc(s)}" checked> ${esc(s)}</label>`).join('')}</details>
+  <button class="btn" id="mk">Create game</button><p class="err" id="er"></p></div>`);
+  g('mk').onclick=()=>{
+    const b=g('mk');b.disabled=true;b.textContent='Preparing questions…';g('er').textContent='';
+    const subjects=[...document.querySelectorAll('details input:checked')].map(x=>x.value);
+    S.emit('create',{subjects,count:+g('cnt').value,secs:+g('sec').value,password:g('pw').value},r=>{
+      if(r.err){g('er').textContent=r.err;b.disabled=false;b.textContent='Create game'}else lobby(r);
+    });
+  };
+});
+function lobby(r){
+  show(`<div class="panel wide lobby"><div><img src="${r.qr}" width="260" height="260" alt="QR code to join"></div><div><h1>Scan to join</h1><p class="sub">Or open ${esc(r.base)} and enter this code.</p><div class="code">${r.code}</div><p>${r.count} questions · ${r.secs} seconds each</p><h3 id="pc">0 players</h3><div class="chips" id="pl"></div><button class="btn" id="st">Start quiz</button></div></div>`);
+  g('st').onclick=()=>S.emit('start');
+}
+S.on('players',l=>{if(!g('pl'))return;g('pc').textContent=l.length+(l.length==1?' player':' players');g('pl').innerHTML=l.map(n=>`<span>${esc(n)}</span>`).join('')});
+S.on('q',d=>{
+  show(`<div class="bar"><span>Question ${d.i+1} of ${d.n}</span><span class="tm" id="cd"></span><span id="ac"></span></div><div class="pbar"><i style="animation-duration:${d.secs}s"></i></div><div class="q"><h2>${esc(d.text)}</h2></div><div class="opts">${d.opts.map((o,i)=>`<div class="o c${i}">${'ABCD'[i]}. ${esc(o)}</div>`).join('')}</div>`);
+  count(d.secs,'');
+});
+S.on('count',(a,n)=>{if(g('ac'))g('ac').textContent=a+' of '+n+' answered'});
+S.on('reveal',d=>{
+  document.querySelectorAll('.o').forEach((e,i)=>e.classList.add(i==d.a?'right':'dim'));
+  app.insertAdjacentHTML('beforeend',`<div class="q"><p><b>Why:</b> ${esc(d.e)}</p><h3>Leaderboard</h3>${list(d.top)}</div>`);
+  count(d.wait,d.last?'Final results in ':'Next question in ');
+});
+S.on('end',d=>{clearInterval(timer);show(`<div class="panel"><h1>Final results</h1>${list(d.board.slice(0,10))}<button class="btn" onclick="location.href='host.html'">New game</button></div>`)});
+</script></body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join · Live Quiz</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="brand" href="/">Live Quiz</a></header><main id="app"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const S=io(),app=document.getElementById('app'),g=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const show=h=>app.innerHTML=h;let T,me='',gc='';
+const tok=(()=>{try{let t=sessionStorage.getItem('tok');if(!t){t=Math.random().toString(36).slice(2);sessionStorage.setItem('tok',t)}return t}catch(e){return Math.random().toString(36).slice(2)}})();
+function count(n,label){clearInterval(T);let t=n;const f=()=>{const e=g('cd');if(e)e.textContent=label+Math.max(t,0)+'s'};f();T=setInterval(()=>{t--;f();if(t<=0)clearInterval(T)},1000)}
+const c0=(new URLSearchParams(location.search).get('code')||'').replace(/\D/g,'');
+show(`<div class="panel"><h1>Join the quiz</h1><label>Your name<input id="nm" type="text" maxlength="20" autocomplete="off"></label><label>Game code<input id="cd2" type="text" inputmode="numeric" maxlength="4" value="${c0}"></label><button class="btn" id="jn">Join</button><p class="err" id="er"></p></div>`);
+g('jn').onclick=()=>{
+  const n=g('nm').value.trim(),c=g('cd2').value.trim();
+  S.emit('join',{code:c,name:n,tok},r=>{
+    if(r.err)return g('er').textContent=r.err;
+    me=n;gc=c;show(`<div class="panel center"><h2>You are in, ${esc(n)}</h2><p class="sub">Waiting for the host to start the quiz.</p></div>`);
+  });
+};
+S.on('q',d=>{
+  show(`<div class="bar"><span>Question ${d.i+1} of ${d.n}</span><span class="tm" id="cd"></span></div><div class="pbar"><i style="animation-duration:${d.secs}s"></i></div><div class="q"><h2>${esc(d.text)}</h2></div><div class="opts">${d.opts.map((o,i)=>`<button class="o c${i}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`);
+  count(d.secs,'');
+  document.querySelector('.opts').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;S.emit('answer',+b.dataset.i);
+    document.querySelectorAll('.o').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')});
+  };
+});
+S.on('result',r=>{
+  show(`<div class="res ${r.ok?'good':'bad'}"><h1>${r.ok?'Correct':r.skip?'Time is up':'Not quite'}</h1><p>${r.ok?'+'+r.pts+' points':'Correct answer: '+esc(r.right)}</p><p>Score ${r.score} · Rank ${r.rank}</p></div><p class="center sub" id="cd"></p>`);
+  count(r.wait,r.last?'Final results in ':'Next question in ');
+});
+S.on('end',d=>{
+  clearInterval(T);const i=d.board.findIndex(p=>p.name===me),m=d.board[i]||{score:0};
+  show(`<div class="res good"><h1>Quiz finished</h1><p>You came ${i+1} of ${d.board.length} with ${m.score} points.</p></div><div class="panel"><h3>Top 3</h3><ol>${d.board.slice(0,3).map(p=>`<li>${esc(p.name)} <b>${p.score}</b></li>`).join('')}</ol></div>`);
+});
+S.on('connect',()=>{if(me)S.emit('join',{code:gc,name:me,tok},()=>{})});
+S.on('closed',()=>{clearInterval(T);show('<div class="panel center"><h2>The host ended the game.</h2></div>')});
+</script></body></html>
