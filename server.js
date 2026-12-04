@@ -13,8 +13,18 @@ const io = new Server(srv);
 const BANK = require('./questions.json');
 const PORT = process.env.PORT || 3000;
 
+// AI PROVIDER SETTINGS
 const KEY = process.env.MOONSHOT_API_KEY;
 const MODEL = process.env.KIMI_MODEL || 'kimi-k2.5';
+
+const GROQ_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+const ENABLE_KIMI_FALLBACK =
+  process.env.ENABLE_KIMI_FALLBACK === 'true';
+
+let groqUnavailable = false;
+let kimiUnavailable = false;
+
 const GAP = Math.max(1, Number(process.env.REVEAL_SECONDS) || 8);
 
 const TOPICS = {
@@ -124,22 +134,23 @@ const names = r =>
   Object.values(r.players).map(p => p.name);
 
 app.get('/config', (req, res) => {
+  const groqReady = !!GROQ_KEY && !groqUnavailable;
+  const kimiReady = ENABLE_KIMI_FALLBACK && !!KEY && !kimiUnavailable;
+
   res.json({
-    ai: !!KEY,
-    provider: 'Kimi',
-    model: MODEL,
+    ai: groqReady || kimiReady,
+    provider: groqReady ? 'Groq' : kimiReady ? 'Kimi' : 'Backup questions',
+    model: groqReady ? GROQ_MODEL : kimiReady ? MODEL : null,
     subjects: Object.keys(TOPICS)
   });
 });
 
 app.use(express.static('public'));
 
-// EXTRACT JSON SAFELY FROM KIMI RESPONSE
-// This fixes the validation response problem:
-// {"valid":[0,2,3]} must be parsed as an object, not just an array.
+// EXTRACT JSON SAFELY FROM AI RESPONSE
 function extractJSON(raw) {
   if (typeof raw !== 'string') {
-    throw new Error('Kimi returned a response that was not text.');
+    throw new Error('The AI provider returned a response that was not text.');
   }
 
   const text = raw.trim()
@@ -198,7 +209,7 @@ function extractJSON(raw) {
     }
   }
 
-  throw new Error('Kimi did not return valid JSON.');
+  throw new Error('The AI provider did not return valid JSON.');
 }
 
 // CLEAN AND VALIDATE QUESTION FORMAT
@@ -240,6 +251,10 @@ async function kimi(messages) {
     throw new Error('MOONSHOT_API_KEY is missing.');
   }
 
+  if (kimiUnavailable) {
+    throw new Error('Kimi is unavailable.');
+  }
+
   const response = await fetch(
     'https://api.moonshot.ai/v1/chat/completions',
     {
@@ -247,7 +262,7 @@ async function kimi(messages) {
       signal: AbortSignal.timeout(90000),
 
       headers: {
-        'Authorization': `Bearer ${KEY}`,
+        Authorization: `Bearer ${KEY}`,
         'Content-Type': 'application/json'
       },
 
@@ -263,11 +278,16 @@ async function kimi(messages) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      `Kimi API error ${response.status}: ${
-        data.error?.message || 'Request failed'
-      }`
-    );
+    const message = data.error?.message || 'Request failed';
+
+    if (
+      String(message).toLowerCase().includes('insufficient balance') ||
+      String(message).toLowerCase().includes('suspended')
+    ) {
+      kimiUnavailable = true;
+    }
+
+    throw new Error(`Kimi API error ${response.status}: ${message}`);
   }
 
   const content = data.choices?.[0]?.message?.content;
@@ -277,6 +297,85 @@ async function kimi(messages) {
   }
 
   return content.trim();
+}
+
+// GROQ API REQUEST
+async function groq(messages) {
+  if (!GROQ_KEY) {
+    throw new Error('GROQ_API_KEY is missing.');
+  }
+
+  if (groqUnavailable) {
+    throw new Error('Groq is unavailable.');
+  }
+
+  const response = await fetch(
+    'https://api.groq.com/openai/v1/chat/completions',
+    {
+      method: 'POST',
+      signal: AbortSignal.timeout(90000),
+
+      headers: {
+        Authorization: `Bearer ${GROQ_KEY}`,
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages,
+        temperature: 0.7,
+        max_completion_tokens: 6000
+      })
+    }
+  );
+
+  const raw = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error('Groq returned an invalid response.');
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Groq API error ${response.status}: ${
+        data.error?.message || 'Request failed'
+      }`
+    );
+  }
+
+  const content = data.choices?.[0]?.message?.content;
+
+  if (typeof content !== 'string' || !content.trim()) {
+    throw new Error('Groq returned an empty response.');
+  }
+
+  return content.trim();
+}
+
+// PRIMARY AI WITH OPTIONAL KIMI BACKUP
+async function aiRequest(messages) {
+  if (GROQ_KEY && !groqUnavailable) {
+    try {
+      return await groq(messages);
+    } catch (error) {
+      groqUnavailable = true;
+      console.log('Groq unavailable:', error.message);
+    }
+  }
+
+  if (ENABLE_KIMI_FALLBACK && KEY && !kimiUnavailable) {
+    try {
+      return await kimi(messages);
+    } catch (error) {
+      console.log('Kimi fallback unavailable:', error.message);
+    }
+  }
+
+  throw new Error('AI unavailable. Using backup question bank.');
 }
 
 // GENERATE MODERATELY CHALLENGING COURSE QUESTIONS
@@ -359,7 +458,7 @@ The answer index must be 0, 1, 2 or 3.
 Do not include Markdown or text outside the JSON array.
 `;
 
-  const output = await kimi([
+  const output = await aiRequest([
     {
       role: 'system',
       content: 'You are a careful university lecturer and examination question setter. Follow the supplied course syllabus exactly. Return valid JSON only.'
@@ -374,7 +473,7 @@ Do not include Markdown or text outside the JSON array.
   const questions = clean(parsed);
 
   if (!questions.length) {
-    throw new Error('Kimi did not produce valid questions.');
+    throw new Error('The AI did not produce valid questions.');
   }
 
   return questions;
@@ -418,7 +517,7 @@ Include only IDs of questions that pass ALL checks.
 Do not explain your decision.
 `;
 
-  const output = await kimi([
+  const output = await aiRequest([
     {
       role: 'system',
       content: 'You are a strict course-syllabus examiner. Reject questions that do not clearly belong to the supplied syllabus. Return valid JSON only.'
@@ -432,7 +531,7 @@ Do not explain your decision.
   const result = extractJSON(output);
 
   if (!result || !Array.isArray(result.valid)) {
-    throw new Error('Kimi course validation returned an invalid result.');
+    throw new Error('AI course validation returned an invalid result.');
   }
 
   const validIds = new Set(
@@ -486,7 +585,11 @@ async function build(subjects, count) {
 
       let questions = [];
 
-      if (KEY) {
+      // TRY AI GENERATION FIRST
+      if (
+        (GROQ_KEY && !groqUnavailable) ||
+        (ENABLE_KIMI_FALLBACK && KEY && !kimiUnavailable)
+      ) {
         for (let attempt = 1; attempt <= 2; attempt++) {
           if (questions.length >= needed) break;
 
@@ -495,7 +598,7 @@ async function build(subjects, count) {
 
           try {
             console.log(
-              `Kimi: generating ${subject} questions (attempt ${attempt})...`
+              `AI: generating ${subject} questions (attempt ${attempt})...`
             );
 
             const generated = await generateQuestions(
@@ -533,9 +636,16 @@ async function build(subjects, count) {
 
           } catch (error) {
             console.log(
-              `Kimi failed for ${subject}:`,
+              `AI generation failed for ${subject}:`,
               error.message
             );
+
+            if (groqUnavailable && !ENABLE_KIMI_FALLBACK) {
+              console.log(
+                'AI unavailable. Switching to backup questions.'
+              );
+              break;
+            }
           }
         }
       }
@@ -946,9 +1056,14 @@ srv.listen(PORT, () => {
   console.log('====================================');
   console.log('QUIZ SERVER STARTED');
   console.log('Address:', BASE);
-  console.log('AI provider: Kimi');
-  console.log('AI model:', MODEL);
-  console.log('AI questions:', KEY ? 'ON' : 'OFF');
+  console.log('Primary AI provider: Groq');
+  console.log('Groq model:', GROQ_MODEL);
+  console.log('Groq questions:', GROQ_KEY ? 'CONFIGURED' : 'OFF');
+  console.log('Kimi fallback:', ENABLE_KIMI_FALLBACK && KEY ? 'ENABLED' : 'OFF');
+  console.log(
+    'AI questions:',
+    GROQ_KEY || (ENABLE_KIMI_FALLBACK && KEY) ? 'ON' : 'OFF'
+  );
   console.log('Course checking: ON');
   console.log('Duplicate checking: ON');
   console.log('====================================');
